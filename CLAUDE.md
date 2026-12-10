@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-<!-- The sections down to "Checks before pushing" (the context graph and
-the notes included) are the same in every irmahs-labs repo; change them in
-irmahs-labs/template first. Replace the examples and the sections after it
-for this app. -->
+<!-- The sections down to "Checks before pushing" (the context graph, the
+notes and the compliance checks included) are the same in every irmahs-labs
+repo; change them in irmahs-labs/template first. Replace the examples and the
+sections after it for this app. -->
 
 ## Git branches
 
@@ -39,6 +39,18 @@ Irma's notes on every irmahs.dev app are in her Obsidian notes, the repo irmahs/
 ## Footer and privacy
 
 Every irmahs.dev app's footer links the legal pages (legal notice, privacy, terms of use, cookies), which live on irmahs.dev: copy `src/components/site-links.tsx` from an existing app (irmahs-labs/minigames) and put it in the footer. The privacy policy there (`src/lib/legal.ts`) describes what the apps collect by kind, not app by app, with every cookie and outside service named: a new app or a change that brings a new kind of personal data, a new cookie, or a new outside service updates it in the same change; one that keeps the same kinds of data does not. Collect only what the app needs, and nothing that needs a consent banner (no analytics, ads or tracking cookies; CNIL guidelines 2020-091).
+
+## The compliance checks
+
+Every app was checked against these on 2026-12-02 (irmahs-labs/auth#25 and the PRs that followed in each app). A new app follows them from its first commit:
+
+- **Rate limits per visitor.** Every route that reaches the database, the account service or an outside API has a limit. Key it on the account when signed in, else on the visitor's address from Cloudflare's `CF-Connecting-IP` first, then `X-Forwarded-For` (for local runs): behind Cloudflare and Caddy, `X-Forwarded-For` is a Cloudflare server, which lumps visitors together. Keep the addresses in memory only, never stored or logged. Cap request bodies and, for WebSockets, message sizes.
+- **Fonts served by the app.** Fontsource packages or `next/font`, never `fonts.googleapis.com` or `fonts.gstatic.com`: every visit would send the visitor's address to Google.
+- **Outside APIs from the server.** The browser talks only to the app and `auth.irmahs.dev` (and Google's picture host, for a signed-in visitor's photo); the server calls any outside API, so the visitor's address never reaches it. A new outside service is named in the privacy policy in the same change.
+- **No secret in the browser.** Keys, tokens and database addresses stay on the server; only public `VITE_*` values reach the build. The shared CI's `browser-files` check looks for them in the built files.
+- **Who someone is** comes only from the account service, asked with the visitor's cookie; never an account id from the request body. Writes check the request's `Origin`.
+- **Anything paid** (an AI model, a paid API) has a daily cap in the app and a spending limit at the provider. A chat bot says it is an AI and never states, invents or guesses a policy, price or promise.
+- **No face scans or biometrics**, and nothing that sends texts or emails without consent.
 
 ## Checks before pushing
 

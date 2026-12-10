@@ -20,6 +20,10 @@ jobs:
   # the app's own jobs (a database, a smoke test, browser tests) next to it.
   app:
     uses: irmahs-labs/workflows/.github/workflows/app-ci.yml@main
+    # Once the app builds files for the browser, check them for Google Fonts
+    # and secrets (the compliance checks in CLAUDE.md):
+    # with:
+    #   browser-files: dist
 
   # The branch rules require a check named "checks". It fails if any job
   # above failed, was cancelled or skipped; list new jobs in needs.
