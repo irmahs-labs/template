@@ -18,12 +18,13 @@ Start every new irmahs-labs repo from here, so each one has the same rules, hook
 
 ## Making a new repo
 
-1. **New repository → Repository template: `irmahs-labs/template`.** Make it public unless it must be private: on GitHub's free plan a private repo gets no branch rules, no organisation secrets and no code scanning (delete `.github/workflows/codeql.yml` in a private one).
+1. **New repository → Repository template: `irmahs-labs/template`,** with `irmahs-labs` as the owner (GitHub picks your own account, which has no deploy secrets). Make it public unless it must be private: on GitHub's free plan a private repo gets no branch rules, no organisation secrets and no code scanning (delete `.github/workflows/codeql.yml` in a private one).
 2. **Branch rules:** Settings → Rules → Rulesets → New ruleset → **Import a ruleset** → this repo's `ruleset.json` → Create.
-3. **Dependabot security fixes:** Settings → Code security → enable **Dependabot alerts** and **Dependabot security updates**, unless the organisation already turns them on for new repositories.
-4. **Claude:** if the Claude GitHub app has access to selected repositories only, add the new one (organisation settings → Installed GitHub Apps → Claude → Configure).
-5. **The app:** ask Claude to build it in place of `src/`, keeping the scripts `check`, `typecheck`, `test`, `build` and `start`, adding the Ultracite presets it needs in `oxlint.config.ts` (`react`, `next`), and filling in CLAUDE.md's last sections.
-6. **Deploying** (skip until there is something to deploy):
+3. **Delete merged branches:** Settings → General → Pull Requests → tick **Automatically delete head branches**. GitHub copies the template's files, not its settings.
+4. **Dependabot security fixes:** Settings → Code security → enable **Dependabot alerts** and **Dependabot security updates**, unless the organisation already turns them on for new repositories.
+5. **Claude:** if the Claude GitHub app has access to selected repositories only, add the new one (organisation settings → Installed GitHub Apps → Claude → Configure).
+6. **The app:** ask Claude to build it in place of `src/`, keeping the scripts `check`, `typecheck`, `test`, `build` and `start`, adding the Ultracite presets it needs in `oxlint.config.ts` (`react`, `next`), and filling in CLAUDE.md's last sections.
+7. **Deploying** (skip until there is something to deploy):
    - In `compose.yaml`, rename the `app` alias to the repo's name.
    - In irmahs-labs/proxy, add the Caddyfile block for `<name>.irmahs.dev` (its README shows how), and in Cloudflare the proxied `A` and `AAAA` records.
    - On the server, as admin: `sudo mkdir /srv/<name> && sudo chown deploy:deploy /srv/<name>`.
